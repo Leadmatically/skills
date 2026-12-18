@@ -28,14 +28,23 @@ The individual ZIPs and bundle were tested in clean project directories, includi
 
 To upgrade, review the new files and replace just the matching folder. To remove, delete that folder and restart the client. Keep any local edits separately.
 
-Alternatively, with a local copy of this repository, run one of these commands **from the target Git project**. Substitute the path to your reviewed checkout. Tested with [GitHub CLI](https://cli.github.com/manual/gh_skill_install) 2.103.3.
+### Install from GitHub
+
+Run one of these commands in the Git project where you want the skill. Tested with [GitHub CLI](https://cli.github.com/manual/gh_skill_install) 2.103.3.
+
+Install just the post review for Codex.
 
 ```sh
-gh skill install /path/to/skills-repo leadmatically-review-post --from-local --agent codex --scope project
-gh skill install /path/to/skills-repo --from-local --all --agent claude-code --scope project
+gh skill install Leadmatically/skills leadmatically-review-post --agent codex --scope project
 ```
 
-The first command installs one skill. The second installs both. Either command accepts `codex` or `claude-code`. To update, refresh the source copy and repeat the command with `--force` after checking for local edits. The CLI records the local source path in the installed copy. Review that metadata before sharing your project.
+Install both skills for Claude Code.
+
+```sh
+gh skill install Leadmatically/skills --all --agent claude-code --scope project
+```
+
+Either command accepts `codex` or `claude-code`. For the connection check alone, replace `--all` with `leadmatically-check-connection`. To upgrade, review the latest release and repeat the installation with `--force` after backing up local edits. To remove a skill, delete its folder from the project directory listed above.
 
 ### Claude and ChatGPT
 
