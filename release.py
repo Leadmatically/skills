@@ -10,15 +10,16 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-# Ordered, read-only calls reviewed against the connector. Each accepts no inputs.
-WORKFLOWS = {
-    "leadmatically-review-post": [],
-    "leadmatically-check-connection": [
-        "get-account-status",
-        "get-setup-status",
-        "list-businesses",
-    ],
-}
+FREE_WORKFLOWS = (
+    "leadmatically-customer-profile",
+    "leadmatically-intent-keywords",
+    "leadmatically-outreach-plan",
+    "leadmatically-review-post",
+)
+WORKFLOWS = (*FREE_WORKFLOWS, "leadmatically-check-connection")
+LIVE_SECTION = "\n## Live data by request\n"
+# Ordered, read-only checks reviewed against the connector. Each accepts no inputs.
+ACCESS_CHECKS = ("get-account-status", "get-setup-status", "list-businesses")
 PUBLIC_LINKS = {
     "https://github.com/Leadmatically/skills/releases",
     "https://leadmatically.com/skills/setup",
@@ -44,19 +45,27 @@ def validate_skill(name, text):
         f"{name}: use a single plain description",
     )
     body = text[header.end() :]
+    example = checks = body
+    if name in FREE_WORKFLOWS:
+        require(body.count(LIVE_SECTION) == 1, f"{name}: separate the live follow-up")
+        example, _, checks = body.partition(LIVE_SECTION)
+        require(
+            not re.search(r"https?://|```json|`[a-z]+-[a-z0-9-]+`", example)
+            and not any(tool in example for tool in ACCESS_CHECKS),
+            f"{name}: tool or URL in free analysis",
+        )
+        require("https://leadmatically.com/skills/setup" in checks, f"{name}: missing setup link")
     require(
-        "## Fictional example" in body and re.search(r"Expected result|Example result", body),
+        "## Fictional example" in example and re.search(r"Expected result|Example result", example),
         f"{name}: include a fictional example and outcome",
     )
-    tools = WORKFLOWS[name]
-    references = re.findall(r"`([a-z][a-z0-9-]*-[a-z0-9-]+)`", body)
-    require(set(references) == set(tools), f"{name}: unexpected or missing tool")
-    blocks = re.findall(r"```json\n(.*?)\n```", body, re.DOTALL)
-    require(len(blocks) == int(bool(tools)), f"{name}: incorrect number of call examples")
-    if tools:
-        calls = json.loads(blocks[0])
-        expected = [{"name": tool, "arguments": {}} for tool in tools]
-        require(calls == expected, f"{name}: incorrect tool, call order or arguments")
+    references = re.findall(r"`([a-z][a-z0-9-]*-[a-z0-9-]+)`", checks)
+    require(set(references) == set(ACCESS_CHECKS), f"{name}: unexpected or missing tool")
+    blocks = re.findall(r"```json\n(.*?)\n```", checks, re.DOTALL)
+    require(len(blocks) == 1, f"{name}: expected one example of the read checks")
+    calls = json.loads(blocks[0])
+    expected = [{"name": tool, "arguments": {}} for tool in ACCESS_CHECKS]
+    require(calls == expected, f"{name}: incorrect tool, call order or arguments")
 
 
 def read_sources(root, check_links=False):
