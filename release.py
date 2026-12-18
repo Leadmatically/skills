@@ -1,0 +1,205 @@
+"""Validate customer skills and build local ZIPs. No publishing or account access."""
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+# Ordered, read-only calls reviewed against the connector. Each accepts no inputs.
+WORKFLOWS = {
+    "leadmatically-review-post": [],
+    "leadmatically-check-connection": [
+        "get-account-status",
+        "get-setup-status",
+        "list-businesses",
+    ],
+}
+PUBLIC_LINKS = {
+    "https://leadmatically.com/skills/setup",
+    "https://developers.openai.com/codex/skills/",
+    "https://code.claude.com/docs/en/skills",
+    "https://cli.github.com/manual/gh_skill_install",
+    "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+    "https://help.openai.com/en/articles/20001066-skills-in-chatgpt",
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def validate_skill(name, text):
+    header = re.match(r"---\nname: ([a-z0-9-]{1,64})\ndescription: ([^\n]+)\n---\n", text)
+    require(header and header[1] == name, f"{name}: invalid name or header")
+    description = header[2]
+    require(
+        re.fullmatch(r"[A-Za-z][^<>#:\n]{9,1023}", description),
+        f"{name}: use a single plain description",
+    )
+    body = text[header.end() :]
+    require(
+        "## Fictional example" in body and re.search(r"Expected result|Example result", body),
+        f"{name}: include a fictional example and outcome",
+    )
+    tools = WORKFLOWS[name]
+    references = re.findall(r"`([a-z][a-z0-9-]*-[a-z0-9-]+)`", body)
+    require(set(references) == set(tools), f"{name}: unexpected or missing tool")
+    blocks = re.findall(r"```json\n(.*?)\n```", body, re.DOTALL)
+    require(len(blocks) == int(bool(tools)), f"{name}: incorrect number of call examples")
+    if tools:
+        calls = json.loads(blocks[0])
+        expected = [{"name": tool, "arguments": {}} for tool in tools]
+        require(calls == expected, f"{name}: incorrect tool, call order or arguments")
+
+
+def read_sources(root, check_links=False):
+    directory = root / "skills"
+    require(
+        not directory.is_symlink() and {p.name for p in directory.iterdir()} == set(WORKFLOWS),
+        "Unexpected or missing skill directory",
+    )
+    sources = {}
+    readme = (root / "README.md").read_text()
+    for name in WORKFLOWS:
+        folder = directory / name
+        require(
+            not folder.is_symlink() and list(folder.iterdir()) == [folder / "SKILL.md"],
+            f"{name}: only SKILL.md is allowed",
+        )
+        path = folder / "SKILL.md"
+        require(not path.is_symlink() and path.is_file(), f"{name}: invalid file")
+        require(f"](skills/{name}/SKILL.md)" in readme, f"{name}: missing README link")
+        sources[f"{name}/SKILL.md"] = path.read_bytes()
+        validate_skill(name, sources[f"{name}/SKILL.md"].decode())
+
+    links = set()
+    documents = [root / "README.md", root / "CONTRIBUTING.md", *directory.glob("*/SKILL.md")]
+    local_links = {path.relative_to(root).as_posix() for path in documents}
+    for path in documents:
+        require(not path.is_symlink(), f"{path.name}: symlinks are not allowed")
+        text = path.read_text()
+        require(
+            not re.search(r"/Users/|/home/|file://|localhost|\.internal\b|\.test\b|<!--", text),
+            f"{path.name}: private path, host or hidden comment",
+        )
+        require(
+            not re.search(
+                r"(?i)\b(?:api[_-]?key|password|secret|access[_-]?token)\s*[:=]\s*\S|\bbearer\s+[a-z0-9._~-]{12,}",
+                text,
+            ),
+            f"{path.name}: possible credential",
+        )
+        for url in re.findall(r"https?://[^\s)`]+", text):
+            require(
+                url in PUBLIC_LINKS or url == "https://leadmatically.com/mcp",
+                f"{path.name}: unreviewed URL",
+            )
+        for target in re.findall(r"\]\(([^)]*)\)", text):
+            if target in PUBLIC_LINKS:
+                links.add(target)
+            else:
+                require(
+                    path.parent == root and target in local_links,
+                    f"{path.name}: invalid link {target}",
+                )
+    if check_links:
+        for url in sorted(links):
+            status = subprocess.check_output(
+                [
+                    "curl",
+                    "--proto",
+                    "=https",
+                    "-sSL",
+                    "--max-time",
+                    "25",
+                    "--retry",
+                    "2",
+                    "-o",
+                    "/dev/null",
+                    "-w",
+                    "%{http_code}",
+                    url,
+                ],
+                text=True,
+            )
+            require(status == "200", f"{url} returned HTTP {status}")
+            print(f"Verified {url}", flush=True)
+    return sources
+
+
+def write_zip(path, files):
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, content in sorted(files.items()):
+            member = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            member.create_system = 3
+            member.external_attr = 0o100644 << 16
+            archive.writestr(member, content)
+    with zipfile.ZipFile(path) as archive:
+        require(archive.namelist() == sorted(files), "Unexpected ZIP entries")
+        for name, content in files.items():
+            require(archive.read(name) == content, f"Changed bytes in {name}")
+
+
+def build(root, version, check_links=False):
+    require(
+        re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", version),
+        "Expected a numeric version such as 0.1.0",
+    )
+    sources = read_sources(root, check_links)
+    dist = root / "dist"
+    require(not dist.is_symlink(), "Unsafe output directory")
+    dist.mkdir(exist_ok=True)
+    output = dist / version
+    require(not output.is_symlink(), "Unsafe version directory")
+    with tempfile.TemporaryDirectory(dir=dist) as temp:
+        stage = Path(temp)
+        for name in WORKFLOWS:
+            entry = f"{name}/SKILL.md"
+            write_zip(stage / f"{name}-{version}.zip", {entry: sources[entry]})
+        write_zip(stage / f"leadmatically-skills-{version}.zip", sources)
+        checksums = [
+            f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+            for p in sorted(stage.glob("*.zip"))
+        ]
+        (stage / "SHA256SUMS").write_text("".join(checksums))
+        subprocess.run(
+            [
+                "gitleaks",
+                "dir",
+                "--redact",
+                "--no-banner",
+                "--log-level",
+                "error",
+                "--max-archive-depth",
+                "1",
+                "--ignore-gitleaks-allow",
+                str(root),
+            ],
+            check=True,
+        )
+        if output.exists():
+            require(
+                sorted(p.name for p in output.iterdir()) == sorted(p.name for p in stage.iterdir())
+                and all(
+                    not p.is_symlink() and p.read_bytes() == (stage / p.name).read_bytes()
+                    for p in output.iterdir()
+                ),
+                "Version already exists with different contents. Choose a new version.",
+            )
+        else:
+            stage.rename(output)
+    return output
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("version")
+    parser.add_argument("--check-links", action="store_true")
+    args = parser.parse_args()
+    print(build(ROOT, args.version, args.check_links))
