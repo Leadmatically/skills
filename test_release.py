@@ -8,7 +8,15 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from release import ROOT, WORKFLOWS, build, read_sources
+from release import (
+    FREE_WORKFLOWS,
+    LIVE_SECTION,
+    ROOT,
+    WORKFLOWS,
+    build,
+    read_sources,
+    validate_skill,
+)
 
 
 class ReleaseTest(unittest.TestCase):
@@ -36,6 +44,45 @@ class ReleaseTest(unittest.TestCase):
                 self.connection.write_text(original.replace(before, after))
                 with self.assertRaises(ValueError):
                     read_sources(self.repo)
+
+    def test_free_examples_cannot_require_a_tool_or_setup_link(self):
+        for name in FREE_WORKFLOWS:
+            source = (self.repo / "skills" / name / "SKILL.md").read_text()
+            offline, live = source.split(LIVE_SECTION)
+            for extra in [
+                "Call `get-account-status` first.",
+                "Check list-businesses first.",
+                "Open https://leadmatically.com/skills/setup.",
+                "Call `generate-ai-reply`.",
+            ]:
+                with (
+                    self.subTest(name=name, extra=extra),
+                    self.assertRaisesRegex(ValueError, "tool or URL in free analysis"),
+                ):
+                    validate_skill(name, offline + extra + LIVE_SECTION + live)
+
+    def test_free_workflows_ship_the_same_read_checks_and_distinct_follow_ups(self):
+        shared_checks = set()
+        offers = set()
+        for name in FREE_WORKFLOWS:
+            source = (self.repo / "skills" / name / "SKILL.md").read_text()
+            offline, live = source.split(LIVE_SECTION)
+            checks, _, offer = live.rpartition("```\n")
+            shared_checks.add(checks)
+            self.assertTrue(offer.strip())
+            offers.add(offer.strip())
+            with self.subTest(name=name):
+                for mutation in [
+                    offline,
+                    live + LIVE_SECTION + offline,
+                    source.replace("list-businesses", "update-business"),
+                    source.replace('"arguments": {}', '"arguments": {"post": "private"}'),
+                    source.replace("https://leadmatically.com/skills/setup", ""),
+                ]:
+                    with self.assertRaises(ValueError):
+                        validate_skill(name, mutation)
+        self.assertEqual(len(shared_checks), 1)
+        self.assertEqual(len(offers), len(FREE_WORKFLOWS))
 
     def test_rejects_extra_files_symlinks_and_private_paths(self):
         extra = self.connection.with_name("extra.txt")
@@ -146,7 +193,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_github_cli_local_install_upgrade_and_removal(self):
         for agent, folder in [("codex", ".agents"), ("claude-code", ".claude")]:
-            for selection in ["leadmatically-review-post", "--all"]:
+            for selection in [*FREE_WORKFLOWS, "--all"]:
                 with self.subTest(agent=agent, selection=selection):
                     project = self.root / agent / selection
                     project.mkdir(parents=True)
