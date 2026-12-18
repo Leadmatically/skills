@@ -11,9 +11,9 @@ The post is fictional. Expect a buying signal and a question about whether the p
 
 ## Install one or both
 
-**Local preview.** The license and public release are awaiting owner approval. Build the ZIPs using the [local build instructions](CONTRIBUTING.md) or use the source folders directly.
+Download the [release ZIPs and checksums](https://github.com/Leadmatically/skills/releases) or copy the skill folders directly from this repository.
 
-Review the source before installing. Choose an individual ZIP for one skill or unpack the bundle to get both folders. Each folder contains its own `SKILL.md`. Avoid nesting the bundle or a second copy of the folder inside a skill directory. Verify ZIP downloads against the matching `SHA256SUMS` before use.
+Review the source before installing. Choose an individual ZIP for one skill or unpack the bundle to get both folders. Keep `SKILL.md` and `LICENSE` together inside each folder. Avoid nesting the bundle or a second copy of the folder inside a skill directory. Verify ZIP downloads against the matching `SHA256SUMS` before use.
 
 ### Codex and Claude Code
 
@@ -59,3 +59,7 @@ If access changes, refresh tools or reconnect the correct account. To revoke acc
 ## Contributing
 
 See [contribution and release checks](CONTRIBUTING.md).
+
+## License
+
+The skills, examples and release tools are available under the [MIT License](LICENSE). Keep the copyright and license notice with copies. Leadmatically account access and hosted services are separate.

@@ -20,6 +20,7 @@ WORKFLOWS = {
     ],
 }
 PUBLIC_LINKS = {
+    "https://github.com/Leadmatically/skills/releases",
     "https://leadmatically.com/skills/setup",
     "https://developers.openai.com/codex/skills/",
     "https://code.claude.com/docs/en/skills",
@@ -64,22 +65,37 @@ def read_sources(root, check_links=False):
         not directory.is_symlink() and {p.name for p in directory.iterdir()} == set(WORKFLOWS),
         "Unexpected or missing skill directory",
     )
+    license_path = root / "LICENSE"
+    require(license_path.is_file() and not license_path.is_symlink(), "Missing or unsafe LICENSE")
+    notice = license_path.read_bytes()
+    require(
+        notice.startswith(b"MIT License\n\nCopyright (c) 2026 Leadmatically\n"),
+        "Expected MIT notice",
+    )
     sources = {}
     readme = (root / "README.md").read_text()
     for name in WORKFLOWS:
         folder = directory / name
         require(
-            not folder.is_symlink() and list(folder.iterdir()) == [folder / "SKILL.md"],
-            f"{name}: only SKILL.md is allowed",
+            not folder.is_symlink()
+            and {p.name for p in folder.iterdir()} == {"SKILL.md", "LICENSE"},
+            f"{name}: expected only SKILL.md and LICENSE",
         )
-        path = folder / "SKILL.md"
-        require(not path.is_symlink() and path.is_file(), f"{name}: invalid file")
         require(f"](skills/{name}/SKILL.md)" in readme, f"{name}: missing README link")
-        sources[f"{name}/SKILL.md"] = path.read_bytes()
+        for filename in ("SKILL.md", "LICENSE"):
+            path = folder / filename
+            require(not path.is_symlink() and path.is_file(), f"{name}: invalid {filename}")
+            sources[f"{name}/{filename}"] = path.read_bytes()
+        require(sources[f"{name}/LICENSE"] == notice, f"{name}: mismatched LICENSE")
         validate_skill(name, sources[f"{name}/SKILL.md"].decode())
 
     links = set()
-    documents = [root / "README.md", root / "CONTRIBUTING.md", *directory.glob("*/SKILL.md")]
+    documents = [
+        license_path,
+        root / "README.md",
+        root / "CONTRIBUTING.md",
+        *directory.glob("*/SKILL.md"),
+    ]
     local_links = {path.relative_to(root).as_posix() for path in documents}
     for path in documents:
         require(not path.is_symlink(), f"{path.name}: symlinks are not allowed")
@@ -160,8 +176,8 @@ def build(root, version, check_links=False):
     with tempfile.TemporaryDirectory(dir=dist) as temp:
         stage = Path(temp)
         for name in WORKFLOWS:
-            entry = f"{name}/SKILL.md"
-            write_zip(stage / f"{name}-{version}.zip", {entry: sources[entry]})
+            files = {path: data for path, data in sources.items() if path.startswith(f"{name}/")}
+            write_zip(stage / f"{name}-{version}.zip", files)
         write_zip(stage / f"leadmatically-skills-{version}.zip", sources)
         checksums = [
             f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"

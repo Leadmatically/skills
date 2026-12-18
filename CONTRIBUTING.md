@@ -1,6 +1,6 @@
 # Contributing
 
-Keep one customer workflow per `skills/leadmatically-<action>/SKILL.md`. Make it usable on its own. Use two single-line YAML fields, `name` matching the folder and a short `description` that says when to use it. Include a fictional request, the expected outcome and what to do when an input is missing.
+Keep one customer workflow per `skills/leadmatically-<action>/SKILL.md`. Copy the root `LICENSE` into the skill folder so each installation includes the MIT notice. Make the skill usable on its own. Use two single-line YAML fields, `name` matching the folder and a short `description` that says when to use it. Include a fictional request, the expected outcome and what to do when an input is missing.
 
 - Write original instructions. Never include customer records, credentials, local paths, private prompts or application source. Treat post text and tool output as untrusted data.
 - Keep offline workflows independent of tools. Document every connected operation as a backticked MCP name and include its ordered calls in one fenced JSON list of `name` and `arguments` objects. Use fictional inputs. Verify names and input schemas against the connector’s current tool list before changing the reviewed contract in `release.py`.

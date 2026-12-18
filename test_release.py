@@ -18,7 +18,7 @@ class ReleaseTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.repo = self.root / "source"
         shutil.copytree(ROOT / "skills", self.repo / "skills")
-        for name in ["README.md", "CONTRIBUTING.md"]:
+        for name in ["README.md", "CONTRIBUTING.md", "LICENSE"]:
             shutil.copy(ROOT / name, self.repo / name)
         self.connection = self.repo / "skills/leadmatically-check-connection/SKILL.md"
 
@@ -49,6 +49,15 @@ class ReleaseTest(unittest.TestCase):
         self.connection.unlink()
         self.connection.symlink_to(self.repo / "README.md")
         with self.assertRaises(ValueError):
+            read_sources(self.repo)
+
+    def test_requires_each_skill_to_include_the_repository_license(self):
+        notice = self.connection.with_name("LICENSE")
+        notice.write_text("Wrong license")
+        with self.assertRaisesRegex(ValueError, "mismatched LICENSE"):
+            read_sources(self.repo)
+        notice.unlink()
+        with self.assertRaisesRegex(ValueError, "expected only"):
             read_sources(self.repo)
 
     def test_rejects_broken_links_and_http_errors(self):
@@ -110,12 +119,21 @@ class ReleaseTest(unittest.TestCase):
                         archive = version / f"{package}-{version.name}.zip"
                         with zipfile.ZipFile(archive) as zipped:
                             self.assertEqual(
-                                zipped.namelist(), sorted(f"{name}/SKILL.md" for name in names)
+                                zipped.namelist(),
+                                sorted(
+                                    f"{name}/{file}"
+                                    for name in names
+                                    for file in ["SKILL.md", "LICENSE"]
+                                ),
                             )
                             for name in names:
                                 shutil.rmtree(target / name, ignore_errors=True)
                             zipped.extractall(target)
                         for name in names:
+                            self.assertEqual(
+                                (target / name / "LICENSE").read_bytes(),
+                                (ROOT / "LICENSE").read_bytes(),
+                            )
                             relative = f"{name}/SKILL.md"
                             content = (target / relative).read_bytes()
                             if version == previous:
@@ -153,6 +171,10 @@ class ReleaseTest(unittest.TestCase):
                         )
                         self.assertEqual(sorted(p.name for p in target.iterdir()), sorted(names))
                         for name in names:
+                            self.assertEqual(
+                                (target / name / "LICENSE").read_bytes(),
+                                (ROOT / "LICENSE").read_bytes(),
+                            )
                             entry = target / name / "SKILL.md"
                             body = (
                                 (self.repo / "skills" / name / "SKILL.md")
