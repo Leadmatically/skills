@@ -16,10 +16,66 @@ FREE_WORKFLOWS = (
     "leadmatically-outreach-plan",
     "leadmatically-review-post",
 )
-WORKFLOWS = (*FREE_WORKFLOWS, "leadmatically-check-connection")
 LIVE_SECTION = "\n## Live data by request\n"
 # Ordered, read-only checks reviewed against the connector. Each accepts no inputs.
 ACCESS_CHECKS = ("get-account-status", "get-setup-status", "list-businesses")
+# Fictional calls following the access checks. Keep examples narrow, including
+# the only allowed save, which follows a second read after explicit approval.
+BUSINESS = {"business_id": 7}
+PENDING = {**BUSINESS, "status": "pending", "per_page": 10}
+MATCHES = {**BUSINESS, "keyword_id": 14, "per_page": 10}
+REDDIT_LEAD = {**BUSINESS, "reddit_lead_id": 31}
+DRAFT = "Could you offer the slot to a short waitlist before reopening it to everyone?"
+PLATFORMS = ("reddit", "linked-in", "x", "facebook", "instagram")
+SEARCHES = ("x", "linkedin", "facebook", "instagram")
+CONNECTED = {
+    "leadmatically-find-posts": [
+        ("get-business", BUSINESS),
+        ("list-social-accounts", BUSINESS),
+        ("search-x", {**BUSINESS, "social_account_id": 9, "query": "class cancellations",
+                      "type": "latest", "limit": 10}),
+        ("get-search", {**BUSINESS, "search_id": "ad198acd-527f-4a58-b871-80c404115611"}),
+    ],
+    "leadmatically-review-leads": [
+        (f"list-{platform}-leads", PENDING) for platform in PLATFORMS
+    ],
+    "leadmatically-competitor-mentions": [
+        ("list-keywords", BUSINESS),
+        ("list-reddit-posts", MATCHES),
+        ("list-reddit-comments", MATCHES),
+    ],
+    "leadmatically-draft-reply": [
+        ("get-reddit-lead", REDDIT_LEAD),
+        ("get-business", BUSINESS),
+        ("get-ai-reply-prompt", {"ai_reply_prompt_id": 4}),
+        ("get-reddit-lead", REDDIT_LEAD),
+        ("update-reddit-lead", {**REDDIT_LEAD, "reply": DRAFT}),
+    ],
+    "leadmatically-social-outreach": [
+        ("get-linked-in-lead", {**BUSINESS, "linked_in_lead_id": 32}),
+    ],
+    "leadmatically-draft-email": [
+        ("get-business", BUSINESS),
+    ],
+    "leadmatically-daily-digest": [
+        ("get-business-stats", {**BUSINESS, "period": "today"}),
+        ("list-instagram-leads", PENDING),
+    ],
+    "leadmatically-weekly-report": [
+        ("get-business-stats", {**BUSINESS, "from": "2026-11-09", "to": "2026-11-15"}),
+        ("get-business-stats", {**BUSINESS, "from": "2026-11-02", "to": "2026-11-08"}),
+    ],
+}
+# Platform alternatives are documented as substitutions, never batch instructions.
+LEAD_LISTS = {f"list-{platform}-leads" for platform in PLATFORMS}
+LEAD_READS = {f"get-{platform}-lead" for platform in PLATFORMS}
+ALTERNATIVES = {
+    "leadmatically-find-posts": {f"search-{platform}" for platform in SEARCHES},
+    "leadmatically-daily-digest": LEAD_LISTS,
+    "leadmatically-social-outreach": LEAD_READS | {"get-ai-reply-prompt", "get-business"},
+    "leadmatically-draft-reply": LEAD_READS | {f"update-{p}-lead" for p in PLATFORMS},
+}
+WORKFLOWS = (*FREE_WORKFLOWS, "leadmatically-check-connection", *CONNECTED)
 PUBLIC_LINKS = {
     "https://github.com/Leadmatically/skills/releases",
     "https://leadmatically.com/skills/setup",
@@ -60,11 +116,16 @@ def validate_skill(name, text):
         f"{name}: include a fictional example and outcome",
     )
     references = re.findall(r"`([a-z][a-z0-9-]*-[a-z0-9-]+)`", checks)
-    require(set(references) == set(ACCESS_CHECKS), f"{name}: unexpected or missing tool")
+    operations = CONNECTED.get(name, [])
+    allowed = set(ACCESS_CHECKS) | {tool for tool, _ in operations} | ALTERNATIVES.get(name, set())
+    require(set(references) == allowed, f"{name}: unexpected or missing tool")
+    if operations:
+        require("https://leadmatically.com/skills/setup" in checks, f"{name}: missing setup link")
     blocks = re.findall(r"```json\n(.*?)\n```", checks, re.DOTALL)
-    require(len(blocks) == 1, f"{name}: expected one example of the read checks")
+    require(len(blocks) == 1, f"{name}: expected one example of ordered calls")
     calls = json.loads(blocks[0])
     expected = [{"name": tool, "arguments": {}} for tool in ACCESS_CHECKS]
+    expected.extend({"name": tool, "arguments": args} for tool, args in operations)
     require(calls == expected, f"{name}: incorrect tool, call order or arguments")
 
 

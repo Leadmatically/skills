@@ -15,11 +15,28 @@ These fictional prompts work independently. Replace the example with your own of
 
 Installing a skill grants no account access and starts no background tasks. The four free workflows keep their results in chat. If you explicitly ask for live data, they can check access and suggest a next step for a confirmed business. They stop before retrieving leads or changing records. To troubleshoot a connector directly, use [Check a connection](skills/leadmatically-check-connection/SKILL.md).
 
+## Work with Leadmatically data
+
+[Connect your account](https://leadmatically.com/skills/setup) and specify the business in your request. These skills run when asked. Leadmatically scores leads. Your assistant reviews results and writes drafts.
+
+| Skill | Ask your assistant | What you get |
+| --- | --- | --- |
+| [Find live posts](skills/leadmatically-find-posts/SKILL.md) | “Search X for studio owners struggling with class cancellations.” | Up to three relevant posts and a next step. |
+| [Review saved leads](skills/leadmatically-review-leads/SKILL.md) | “Which pending leads across all five platforms deserve a reply first?” | A shortlist backed by the original posts. |
+| [Check competitor mentions](skills/leadmatically-competitor-mentions/SKILL.md) | “Check saved Reddit mentions of StudioFinch for people considering a switch.” | Switching signals from saved Reddit matches. |
+| [Draft a reply](skills/leadmatically-draft-reply/SKILL.md) | “Draft a reply for Reddit lead 31 about last-minute cancellations.” | A reply in chat with a separate save option. |
+| [Plan social outreach](skills/leadmatically-social-outreach/SKILL.md) | “LinkedIn lead 32 asks how gyms refill no-show slots. Should I DM them?” | A channel recommendation and opener. |
+| [Draft an email](skills/leadmatically-draft-email/SKILL.md) | “An owner asked for our waitlist checklist. Draft a friendly follow-up without a sales pitch.” | A subject and email body in chat. |
+| [Daily lead digest](skills/leadmatically-daily-digest/SKILL.md) | “Give me today’s Instagram digest and the best unanswered conversation.” | Today’s totals and a short action list. |
+| [Weekly performance report](skills/leadmatically-weekly-report/SKILL.md) | “Compare November 9–15, 2026 with the previous week.” | Week-over-week volume by platform. |
+
+Saved leads cover all five platforms. Reddit also exposes saved keyword matches. Fresh searches on X, LinkedIn, Facebook and Instagram require write access and an active linked social account on each requested network. Each search uses quota. Reading saved leads and reporting require only read access. Drafts stay in chat unless you explicitly request a save on a pending lead with an empty reply. No skill publishes or sends messages.
+
 ## Install one or more skills
 
 Download the [release ZIPs and checksums](https://github.com/Leadmatically/skills/releases) or copy the skill folders directly from this repository.
 
-Review the source before installing. Choose an individual ZIP for one skill or unpack the bundle to get all five folders. Keep `SKILL.md` and `LICENSE` together inside each folder. Avoid nesting the bundle or a second copy of the folder inside a skill directory. Verify ZIP downloads against the matching `SHA256SUMS` before use.
+Review the source before installing. Choose an individual ZIP for one skill or unpack the bundle to get all thirteen folders. Keep `SKILL.md` and `LICENSE` together inside each folder. Avoid nesting the bundle or a second copy of the folder inside a skill directory. Verify ZIP downloads against the matching `SHA256SUMS` before use.
 
 ### Codex and Claude Code
 
@@ -30,7 +47,7 @@ Copy each chosen folder from `skills/` or an extracted ZIP into the project. Sta
 | [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `$leadmatically-review-post` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/leadmatically-review-post` |
 
-The individual ZIPs and bundle were tested in clean project directories, including updates and removal. Codex CLI 0.179.0 detected all five skills after an upgrade from v0.1.0. The Claude Code check covered local file installation only.
+The v0.2.0 individual ZIPs and bundle were tested in clean project directories, including updates and removal. Codex CLI 0.179.0 detected all five skills after an upgrade from v0.1.0. The Claude Code check covered local file installation only.
 
 To upgrade, review the new files and replace just the matching folder. To remove, delete that folder and restart the client. Keep any local edits separately.
 
@@ -44,7 +61,7 @@ Install just the post review for Codex.
 gh skill install Leadmatically/skills leadmatically-review-post --agent codex --scope project
 ```
 
-Install all four free workflows and the connection check for Claude Code.
+Install all skills for Claude Code.
 
 ```sh
 gh skill install Leadmatically/skills --all --agent claude-code --scope project
@@ -67,7 +84,7 @@ If your client has no skills support, paste the relevant free workflow instructi
 2. In a compatible assistant, add `https://leadmatically.com/mcp` as a remote MCP server. Use OAuth, check the app and account, review permissions and choose Allow. Keep credentials out of chat.
 3. Return to the assistant, refresh tools and run the connection check. Confirm the account ID and business before requesting live work.
 
-Setup checks and business names and IDs are available to connected users before activation. Live lead data requires an active paid Leadmatically plan. All active paid plans qualify and normal quotas apply. Your assistant subscription is separate. OAuth can grant read and write access after activation even though these skills perform no writes.
+Setup checks and business names and IDs are available to connected users before activation. Live lead data requires an active paid Leadmatically plan. All active paid plans qualify and normal quotas apply. Your assistant subscription is separate. OAuth can grant read and write access after activation.
 
 If access changes, refresh tools or reconnect the correct account. To revoke access, use **API tokens → AI apps with access → Disconnect** in Leadmatically and remove the connector from your assistant. Deleting a skill leaves the connector in place.
 

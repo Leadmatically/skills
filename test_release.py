@@ -1,4 +1,5 @@
 import hashlib
+import json
 import secrets
 import shutil
 import subprocess
@@ -9,6 +10,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from release import (
+    ACCESS_CHECKS,
+    CONNECTED,
     FREE_WORKFLOWS,
     LIVE_SECTION,
     ROOT,
@@ -44,6 +47,43 @@ class ReleaseTest(unittest.TestCase):
                 self.connection.write_text(original.replace(before, after))
                 with self.assertRaises(ValueError):
                     read_sources(self.repo)
+
+    def test_connected_examples_require_scoped_calls_after_access_checks(self):
+        for name in CONNECTED:
+            with self.subTest(name=name):
+                text = (self.repo / "skills" / name / "SKILL.md").read_text()
+                validate_skill(name, text)
+                example = text.split("```json\n")[1].split("\n```")[0]
+                calls = json.loads(example)
+                self.assertEqual([c["name"] for c in calls[:3]], list(ACCESS_CHECKS))
+                for call in calls[3:]:
+                    if call["name"] != "get-ai-reply-prompt":
+                        self.assertEqual(call["arguments"]["business_id"], 7)
+                for tool in ["generate-ai-reply", "send-message", "post-reply"]:
+                    with self.assertRaises(ValueError):
+                        validate_skill(name, text.replace(calls[-1]["name"], tool))
+                with self.assertRaises(ValueError):
+                    validate_skill(name, text.replace('"business_id": 7', '"business_id": 8'))
+                with self.assertRaises(ValueError):
+                    validate_skill(name, text.replace(example, json.dumps(calls[1:])))
+
+    def test_draft_example_requires_a_second_read_and_reply_only_update(self):
+        name = "leadmatically-draft-reply"
+        text = (self.repo / "skills" / name / "SKILL.md").read_text()
+        example = text.split("```json\n")[1].split("\n```")[0]
+        calls = json.loads(example)
+        self.assertEqual(calls[3], calls[-2])
+        self.assertEqual(calls[-1]["name"], "update-reddit-lead")
+        self.assertEqual(set(calls[-1]["arguments"]), {"business_id", "reddit_lead_id", "reply"})
+        self.assertIn("second user message", text)
+        self.assertIn("Never overwrite", text)
+        with self.assertRaises(ValueError):
+            validate_skill(name, text.replace(example, json.dumps(calls[:-2] + calls[-1:])))
+        for field, value in [("status", "replied"), ("reply_url", "link"), ("reddit_lead_id", 8)]:
+            changed = json.loads(example)
+            changed[-1]["arguments"][field] = value
+            with self.assertRaises(ValueError):
+                validate_skill(name, text.replace(example, json.dumps(changed)))
 
     def test_free_examples_cannot_require_a_tool_or_setup_link(self):
         for name in FREE_WORKFLOWS:
@@ -193,7 +233,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_github_cli_local_install_upgrade_and_removal(self):
         for agent, folder in [("codex", ".agents"), ("claude-code", ".claude")]:
-            for selection in [*FREE_WORKFLOWS, "--all"]:
+            for selection in [*WORKFLOWS, "--all"]:
                 with self.subTest(agent=agent, selection=selection):
                     project = self.root / agent / selection
                     project.mkdir(parents=True)
