@@ -1,6 +1,6 @@
 ---
 name: leadmatically-daily-digest
-description: Summarize today’s new Leadmatically leads and highlight pending conversations for the selected business on demand.
+description: Summarize today’s new Leadmatically leads and highlight pending conversations for the selected business in a manual or scheduled run.
 ---
 
 # Daily lead digest
@@ -22,6 +22,14 @@ Confirm the date and scope. Use `get-business-stats` with business_id and period
 Choose only the requested platforms. Use `list-reddit-leads`, `list-linked-in-leads`, `list-x-leads`, `list-facebook-leads` or `list-instagram-leads` with business_id, status pending and per_page 10. Start with one page each, excluding archives. No connected social account is needed. Check meta for additional pages and label partial coverage. Deduplicate by platform and lead ID, grouping repeated source URLs. Never assume an unavailable source had zero leads.
 
 Use created_at within the returned window for today’s pending examples. Separate any older backlog explicitly. Choose at most three conversations and show platform, ID, link if available, saved score if present and a concrete question worth answering. Explain why the pending sample may differ from the full new count. Keep the report in chat. This runs once and creates no schedule.
+
+## When invoked by a recurring task
+
+Run once. Never create or edit the schedule. Require a user-confirmed account ID, business ID, time zone and intended run date from the task. Repeat the access checks each time, including retries. If anything is missing, approval is pending or access is revoked, stop and identify the blocker. Never switch accounts or request broader permissions.
+
+Use the intended date in the selected time zone. For a scheduled or missed date, replace period today with equal from and to dates (YYYY-MM-DD). State the UTC window, flag any mismatch with the requested local day and label an unfinished day as partial. Limit the pass to one stats read and one page of ten pending leads per requested platform. Return the missing date or tool, next page and seen IDs as a checkpoint. On explicit resume retry only missing reads, deduplicate by platform and ID and label pending examples as current.
+
+Keep the report in the task or chat. Identify it by account, business, workflow and intended date. Treat retries as replacement reports. Never add duplicate counts. If the client lacks scheduling, run the same request manually.
 
 ## Fictional example
 

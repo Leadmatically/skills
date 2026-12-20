@@ -32,6 +32,37 @@ Installing a skill grants no account access and starts no background tasks. The 
 
 Saved leads cover all five platforms. Reddit also exposes saved keyword matches. Fresh searches on X, LinkedIn, Facebook and Instagram require write access and an active linked social account on each requested network. Each search uses quota. Reading saved leads and reporting require only read access. Drafts stay in chat unless you explicitly request a save on a pending lead with an empty reply. No skill publishes or sends messages.
 
+## Run a review on a schedule
+
+Connecting MCP and installing a skill never create a schedule. You can run these read-only recipes with an active Leadmatically plan and your assistant’s existing scheduler. No separate Leadmatically agent is needed.
+
+1. In [assistant setup](https://leadmatically.com/skills/setup), confirm your account and **one business ID**. Under **Recurring workflows**, pick the business, recipe and time zone. Copy the instructions. Keep the result in the task history or private chat and disable external delivery.
+2. Run the instructions once in chat. Check the business, dates and sample size. If using an installed skill instead, use one of the examples below with your own IDs. Include the schedule’s time zone and ask the assistant to use each scheduled date as the intended run date. A scheduled task may start in a fresh session, so include the full instructions if it cannot load the skill.
+3. Create a time-based task **in the assistant**. Set the cadence and a named time zone such as `Asia/Karachi`. Check the next run time, including daylight saving changes. The schedule uses your zone and the stats API returns UTC day boundaries.
+4. Confirm the first scheduled result includes the expected account, business, date and real tool results. Check a second run with the computer off before relying on unattended access. If only reminders work, keep a reminder and paste the same prompt manually.
+
+| Suggested cadence | One-run prompt with fictional IDs |
+| --- | --- |
+| Weekdays 09:00 | Run leadmatically-review-leads for account 42, business 7. Read one page of ten pending leads per platform. Rank up to five by evidence of buying intent. Keep saved scores unchanged. |
+| Daily 08:00 | Run leadmatically-daily-digest for account 42, business 7. Show new leads by platform for the intended date and up to three examples from ten pending Reddit leads. |
+| Mondays 09:00 | Run leadmatically-weekly-report for account 42, business 7. Compare new leads in the last two complete UTC weeks with two stats reads. |
+
+### Compatibility checked December 20, 2026
+
+Local sandbox tests used fictional records, Leadmatically MCP 0.0.1, Laravel MCP 1.3.0 and protocol 2025-11-25. Both callback paths passed account and business checks, cancelled OAuth approval, five platform lists, a repeated page, overlapping pages after a new lead and denial after revocation. We simulated two days without requests, refreshed access and recovered dated stats. The tests did not exercise client-side approvals or power off a device. These are server tests. **No hosted client version or unattended run was verified.** Scheduling and approval behavior below is vendor-documented.
+
+| Client and access | Interactive access | Scheduling and offline behavior | Approvals and writes |
+| --- | --- | --- | --- |
+| ChatGPT web | [Full custom MCP](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) is documented for Business, Enterprise and Edu with workspace permission. Test the connector in chat. | [Scheduled → New task](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt). Personal plans can have tasks without this connector. Confirm a background run can read Leadmatically while the computer is off. | Required approvals pause the task. Decline unexpected writes. |
+| Claude Cowork | Test a remote connector in chat. Scheduling requires a paid plan (Pro, Max, Ultra, Team or Enterprise). Organization settings apply. | [Scheduled → New task → Set up manually](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork). Cloud tasks can run while the computer sleeps. Check cloud access with your admin. | An approval may block a tool or leave its output missing. Keep write approvals enabled. |
+| OpenClaw, untested | Check read tools in the chosen agent. Model access and tool policies depend on the host. | [Gateway scheduling](https://docs.openclaw.ai/automation/cron-jobs/how-it-works) requires a running Gateway. A powered-off local host can miss runs and catch up on restart. | Restrict the job to reads and disable delivery. No write behavior was tested. |
+
+### Resume without duplicating a report
+
+- **Missed or offline** — Check history for a delayed run before repeating it. Pass the original date and zone explicitly. A past digest can recover counts for that UTC date. A live pending list cannot reconstruct a past backlog.
+- **Approval or revoked access** — Pause the schedule. Review the requested reads, reconnect the correct account if necessary, and test once manually. Never supply credentials in a prompt or approve a write to finish a report.
+- **Partial or retried** — Paste the previous checkpoint with the same account, business, recipe and intended date. Repeat the access checks. Read only missing pages or dates and deduplicate by platform and lead ID. If the checkpoint is missing, rerun one bounded pass and use it as a replacement. Never sum two copies. Without MCP, paste redacted examples and limit the answer to that sample.
+
 ## Install one or more skills
 
 Download the [release ZIPs and checksums](https://github.com/Leadmatically/skills/releases) or copy the skill folders directly from this repository.

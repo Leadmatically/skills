@@ -67,6 +67,30 @@ class ReleaseTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_skill(name, text.replace(example, json.dumps(calls[1:])))
 
+    def test_recurring_examples_are_bounded_read_only_passes(self):
+        lists = {f"list-{site}-leads" for site in ("reddit", "linked-in", "x", "facebook", "instagram")}
+        for workflow, pages, reports in [
+            ("review-leads", 5, 0), ("daily-digest", 1, 1), ("weekly-report", 0, 2)
+        ]:
+            with self.subTest(workflow=workflow):
+                path = self.repo / "skills" / f"leadmatically-{workflow}" / "SKILL.md"
+                source = path.read_text()
+                self.assertIn("## When invoked by a recurring task", source)
+                calls = json.loads(source.split("```json\n")[1].split("\n```")[0])
+                self.assertEqual([call["name"] for call in calls[:3]], list(ACCESS_CHECKS))
+                reads = calls[3:]
+                self.assertEqual(len(reads), pages + reports)
+                self.assertEqual(len({call["name"] for call in reads} & lists), pages)
+                self.assertEqual(sum(call["name"] == "get-business-stats" for call in reads), reports)
+                for call in reads:
+                    args = call["arguments"]
+                    self.assertEqual(args["business_id"], 7)
+                    if call["name"] in lists:
+                        self.assertEqual(args["status"], "pending")
+                        self.assertEqual(args["per_page"], 10)
+                if reports == 2:
+                    self.assertNotEqual(reads[0]["arguments"]["from"], reads[1]["arguments"]["from"])
+
     def test_draft_example_requires_a_second_read_and_reply_only_update(self):
         name = "leadmatically-draft-reply"
         text = (self.repo / "skills" / name / "SKILL.md").read_text()

@@ -23,6 +23,14 @@ Compare the source with the business description. Surface a direct question, dea
 
 Return up to five rows with platform, ID, source link if available, saved score, short evidence and one action (answer, clarify or skip). State the sample size and any missing data. When nothing qualifies, explain why.
 
+## When invoked by a recurring task
+
+Run once. Never create or edit the schedule. Require a user-confirmed account ID, business ID, time zone and intended run date from the task. Repeat the access checks each time, including retries. If anything is missing, approval is pending or access is revoked, stop and identify the blocker. Never switch accounts or request broader permissions.
+
+Read at most one page of ten pending leads per requested platform. For a partial pass, include the list tool, next page and seen IDs for each unfinished platform. On explicit resume, read only those pages under the same cap. Deduplicate by platform and ID even if new arrivals shifted the pages. Label the sample as current, including on a late run.
+
+Keep the report in the task or chat. Identify it by account, business, workflow and intended date. Treat retries as replacement reports. Never add duplicate counts. If the client lacks scheduling, run the same request manually.
+
 ## Fictional example
 
 “Use Leadmatically account 42, business 7. Which pending leads across all five platforms deserve a reply first?”

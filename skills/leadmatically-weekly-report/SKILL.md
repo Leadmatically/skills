@@ -21,7 +21,15 @@ Confirm the date range. Default to the last completed Monday through Sunday and 
 
 Use only leads_summary.in_period for weekly counts. Show both dates, totals and platform changes for Reddit, LinkedIn, X, Facebook and Instagram or just the requested subset. Avoid double-counting the total. Compute the absolute difference and percentage change against the earlier count. For zero baselines show the absolute change alone. Label missing counts unavailable. If one read fails, present the available week without a comparison.
 
-Pending and replied are current counts across all dates. Never derive a weekly reply rate, conversions or revenue from those fields. Ignore recent Reddit examples outside the window. Suggest one investigation based on the largest difference, avoiding causal claims. Keep the report in chat. No scheduled delivery.
+Pending and replied are current counts across all dates. Never derive a weekly reply rate, conversions or revenue from those fields. Ignore recent Reddit examples outside the window. Suggest one investigation based on the largest difference, avoiding causal claims. Keep the report in chat. Do not configure delivery.
+
+## When invoked by a recurring task
+
+Run once. Never create or edit the schedule. Require a user-confirmed account ID, business ID, time zone and intended run date from the task. Repeat the access checks each time, including retries. If anything is missing, approval is pending or access is revoked, stop and identify the blocker. Never switch accounts or request broader permissions.
+
+Anchor the last two completed UTC weeks to the intended run time, even after a missed run. Limit each pass to two stats reads. Include completed and missing date ranges as a checkpoint. On explicit resume request only the missing range and verify the business and both windows before comparing. Without the previous figures, repeat both reads as a replacement report.
+
+Keep the report in the task or chat. Identify it by account, business, workflow and intended date. Treat retries as replacement reports. Never add duplicate counts. If the client lacks scheduling, run the same request manually.
 
 ## Fictional example
 

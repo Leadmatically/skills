@@ -77,6 +77,10 @@ ALTERNATIVES = {
 }
 WORKFLOWS = (*FREE_WORKFLOWS, "leadmatically-check-connection", *CONNECTED)
 PUBLIC_LINKS = {
+    "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+    "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+    "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+    "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
     "https://github.com/Leadmatically/skills/releases",
     "https://leadmatically.com/skills/setup",
     "https://developers.openai.com/codex/skills/",
