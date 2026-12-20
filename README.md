@@ -36,9 +36,9 @@ Saved leads cover all five platforms. Reddit also exposes saved keyword matches.
 
 Connecting MCP and installing a skill never create a schedule. You can run these read-only recipes with an active Leadmatically plan and your assistant’s existing scheduler. No separate Leadmatically agent is needed.
 
-1. In [assistant setup](https://leadmatically.com/skills/setup), confirm your account and **one business ID**. Under **Recurring workflows**, pick the business, recipe and time zone. Copy the instructions. Keep the result in the task history or private chat and disable external delivery.
-2. Run the instructions once in chat. Check the business, dates and sample size. If using an installed skill instead, use one of the examples below with your own IDs. Include the schedule’s time zone and ask the assistant to use each scheduled date as the intended run date. A scheduled task may start in a fresh session, so include the full instructions if it cannot load the skill.
-3. Create a time-based task **in the assistant**. Set the cadence and a named time zone such as `Asia/Karachi`. Check the next run time, including daylight saving changes. The schedule uses your zone and the stats API returns UTC day boundaries.
+1. In [assistant setup](https://leadmatically.com/skills/setup), confirm your account and **one business ID**. Choose a prompt below and replace the example IDs. If you see **Recurring workflows** in setup, you can also pick a business, recipe and time zone there and copy the prepared instructions.
+2. Run the prompt once in chat with the matching skill installed. Check the business, dates and sample size. A scheduled task may start in a fresh session. If it cannot load the skill, paste the prepared instructions or the skill's workflow and access checks with the prompt. Keep the result in the task history or private chat and disable external delivery.
+3. Create a time-based task **in the assistant**. Set the cadence and a named time zone such as `Asia/Karachi`. Include the time zone in the prompt and use the scheduled date as the intended run date. Check the next run time, including daylight saving changes. The schedule uses your zone and the stats API returns UTC day boundaries.
 4. Confirm the first scheduled result includes the expected account, business, date and real tool results. Check a second run with the computer off before relying on unattended access. If only reminders work, keep a reminder and paste the same prompt manually.
 
 | Suggested cadence | One-run prompt with fictional IDs |
