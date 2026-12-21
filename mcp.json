@@ -1,0 +1,9 @@
+{
+    "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+    "mcpServers": {
+        "leadmatically": {
+            "type": "streamable-http",
+            "url": "https://leadmatically.com/mcp"
+        }
+    }
+}
