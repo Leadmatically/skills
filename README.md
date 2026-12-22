@@ -71,7 +71,7 @@ Choose one installation method to avoid duplicate skills. Review the requested a
 
 - **Claude Code** — Run `/plugin install leadmatically --marketplace Leadmatically/skills`. For a local preview, run `claude --plugin-dir .` from this checkout.
 - **Codex** — Run `codex plugin marketplace add Leadmatically/skills`, then `codex plugin add leadmatically@leadmatically-plugins`.
-- **Antigravity** — From a checkout of this repository, run `agy plugin install .`. Antigravity uses its own manifest and ignores the files for the other clients.
+- **Antigravity** — From a checkout of this repository, run `agy plugin install .`. Antigravity uses its own manifest and ignores the files for the other clients. The four standalone workflows work without sign-in. Live access requires Leadmatically to allow Google’s OAuth callbacks.
 - **ChatGPT and Claude web** — Public directory listings require separate review. For manual setup, use the individual skill instructions below and connect live data if needed.
 
 The local checks cover plugin discovery and configuration. Hosted installs and live sign-in still need testing. The release ZIPs below contain standalone skills only.

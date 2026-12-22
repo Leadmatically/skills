@@ -21,6 +21,7 @@ class PluginTest(unittest.TestCase):
         for plugin in (portable, claude, google):
             self.assertEqual(plugin["name"], "leadmatically")
             self.assertEqual(plugin["version"], portable["version"])
+            self.assertEqual(plugin["author"], portable["author"])
         self.assertEqual({p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}, set(WORKFLOWS))
         icon = (ROOT / ".claude-plugin/icon.png").read_bytes()
         self.assertTrue(icon.startswith(b"\x89PNG\r\n\x1a\n"))
