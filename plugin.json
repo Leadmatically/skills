@@ -1,0 +1,41 @@
+{
+    "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+    "name": "leadmatically",
+    "version": "0.1.0",
+    "description": "Review saved Leadmatically leads, draft replies in chat and save a reviewed draft on request.",
+    "author": {
+        "name": "Leadmatically",
+        "url": "https://leadmatically.com"
+    },
+    "homepage": "https://leadmatically.com/skills/setup",
+    "repository": "https://github.com/Leadmatically/skills",
+    "license": "MIT",
+    "extensions": {
+        "com.openai": {
+            "onboardingSkill": "./skills/leadmatically-check-connection/SKILL.md",
+            "interface": {
+                "displayName": "Leadmatically",
+                "shortDescription": "Review leads and draft replies",
+                "longDescription": "Find conversations that need attention in a connected Leadmatically account. Compare pending leads against your business, inspect the original post and draft a helpful reply in chat. Ask separately to save the exact draft. Saving a draft leaves the lead pending. Check the account and requested permissions before connecting. Other available tools can change or delete records and interact with linked accounts.",
+                "category": "Business & Operations",
+                "capabilities": [
+                    "Check account access",
+                    "Review pending leads",
+                    "Save a reviewed reply draft"
+                ],
+                "websiteURL": "https://leadmatically.com/integrations/chatgpt",
+                "supportURL": "https://leadmatically.com/integrations/chatgpt",
+                "privacyPolicyURL": "https://leadmatically.com/privacy-policy",
+                "termsOfServiceURL": "https://leadmatically.com/terms-of-service",
+                "defaultPrompt": [
+                    "Check my Leadmatically connection and ask me to confirm the account.",
+                    "Which pending Reddit conversation needs a reply today?",
+                    "Draft a helpful reply to this lead and leave it in chat."
+                ],
+                "brandColor": "#2563EB",
+                "logo": "./assets/icon.png",
+                "composerIcon": "./assets/icon.png"
+            }
+        }
+    }
+}

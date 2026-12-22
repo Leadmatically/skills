@@ -1,6 +1,8 @@
-# Leadmatically skills
+# Leadmatically skills and plugin
 
 Use your own assistant to work out who might buy, what to listen for and when a reply would help. Start with any of the four free skills. They use only what you share in chat and require no Leadmatically account, MCP connection or Leadmatically AI credits. Your assistant’s own usage limits apply.
+
+The **Leadmatically** plugin bundles all 13 skills and a connection to Leadmatically’s hosted MCP server. You can also install individual skills without adding the server.
 
 ## Try a free workflow
 
@@ -63,6 +65,17 @@ Local sandbox tests used fictional records, Leadmatically MCP 0.0.1, Laravel MCP
 - **Approval or revoked access** — Pause the schedule. Review the requested reads, reconnect the correct account if necessary, and test once manually. Never supply credentials in a prompt or approve a write to finish a report.
 - **Partial or retried** — Paste the previous checkpoint with the same account, business, recipe and intended date. Repeat the access checks. Read only missing pages or dates and deduplicate by platform and lead ID. If the checkpoint is missing, rerun one bounded pass and use it as a replacement. Never sum two copies. Without MCP, paste redacted examples and limit the answer to that sample.
 
+## Install the plugin
+
+Choose one installation method to avoid duplicate skills. Review the requested access before connecting. The plugin can expose tools that change or delete records and act through linked social accounts.
+
+- **Claude Code** — Run `/plugin install leadmatically --marketplace Leadmatically/skills`. For a local preview, run `claude --plugin-dir .` from this checkout.
+- **Codex** — Run `codex plugin marketplace add Leadmatically/skills`, then `codex plugin add leadmatically@leadmatically-plugins`.
+- **Antigravity** — From a checkout of this repository, run `agy plugin install .`. Antigravity uses its own manifest and ignores the files for the other clients. The four standalone workflows work without sign-in. Live access requires Leadmatically to allow Google’s OAuth callbacks.
+- **ChatGPT and Claude web** — Public directory listings require separate review. For manual setup, use the individual skill instructions below and connect live data if needed.
+
+The local checks cover plugin discovery and configuration. Hosted installs and live sign-in still need testing. The release ZIPs below contain standalone skills only.
+
 ## Install one or more skills
 
 Download the [release ZIPs and checksums](https://github.com/Leadmatically/skills/releases) or copy the skill folders directly from this repository.
@@ -112,7 +125,7 @@ If your client has no skills support, paste the relevant free workflow instructi
 ## Connect live data
 
 1. Open [Leadmatically setup](https://leadmatically.com/skills/setup). Sign in, verify your email and finish any missing business setup.
-2. In a compatible assistant, add `https://leadmatically.com/mcp` as a remote MCP server. Use OAuth, check the app and account, review permissions and choose Allow. Keep credentials out of chat.
+2. Select the plugin’s Leadmatically connection. If your assistant has no connection yet, add `https://leadmatically.com/mcp` as a remote MCP server. Use OAuth, check the app and account, review permissions and choose Allow. Keep credentials out of chat.
 3. Return to the assistant, refresh tools and run the connection check. Confirm the account ID and business before requesting live work.
 
 Setup checks and business names and IDs are available to connected users before activation. Live lead data requires an active paid Leadmatically plan. All active paid plans qualify and normal quotas apply. Your assistant subscription is separate. OAuth can grant read and write access after activation.

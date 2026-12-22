@@ -1,0 +1,14 @@
+{
+    "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+    "name": "leadmatically",
+    "version": "0.1.0",
+    "description": "Review saved Leadmatically leads, draft replies in chat and save a reviewed draft on request.",
+    "author": { "name": "Leadmatically", "url": "https://leadmatically.com" },
+    "displayName": "Leadmatically",
+    "logo": "assets/icon.png",
+    "suggestedPrompts": [
+        "Check my Leadmatically connection and ask me to confirm the account.",
+        "Which pending Reddit conversation needs a reply today?",
+        "Draft a helpful reply to this lead and leave it in chat."
+    ]
+}

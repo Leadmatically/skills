@@ -1,0 +1,12 @@
+{
+    "name": "leadmatically-plugins",
+    "metadata": { "description": "Leadmatically skills and the hosted Leadmatically MCP connector." },
+    "owner": { "name": "Leadmatically" },
+    "plugins": [
+        {
+            "name": "leadmatically",
+            "source": "./",
+            "description": "Review saved leads and draft replies with Leadmatically."
+        }
+    ]
+}

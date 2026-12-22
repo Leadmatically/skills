@@ -1,0 +1,8 @@
+{
+    "name": "leadmatically",
+    "version": "0.1.0",
+    "author": { "name": "Leadmatically", "url": "https://leadmatically.com" },
+    "privacyPolicyUrl": "https://leadmatically.com/privacy-policy",
+    "description": "Review saved Leadmatically leads, draft replies in chat and save a reviewed draft on request.",
+    "homepage": "https://leadmatically.com/integrations/claude"
+}
